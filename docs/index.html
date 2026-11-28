@@ -78,9 +78,16 @@
   .mh { font-size: 10px; font-weight: 700; letter-spacing: 1px; color: #6e6e78; padding: 4px 10px 7px; }
   .mi { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; }
   .mi.on { background: #2b2c35; }
-  .mi .t { font-size: 13px; font-weight: 600; }
+  .mi .t { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
   .mi .d { font-size: 11px; color: #8b8b95; }
   .mi .tag { margin-left: auto; font-size: 9px; font-weight: 800; color: #a5b4fc; background: rgba(129,140,248,0.16); padding: 2px 8px; border-radius: 99px; }
+  .sbadge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 5px;
+    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    color: #fff; font-family: 'Cascadia Code', Consolas, monospace;
+    font-weight: 800; font-size: 11.5px; flex-shrink: 0;
+  }
 
   /* features */
   section { padding: 64px 0; }
@@ -172,33 +179,48 @@
       <h1>Instant <span class="hl">"/" Slash Commands</span><br>for ChatGPT, Claude &amp; Gemini</h1>
       <p class="sub">Stop retyping the same prompts. Save once, summon everywhere with a single <b>/</b> — no copy, no paste, no subscription. <b>100% local &amp; private.</b></p>
       <div class="badge-row">
-        <span class="pill">⚡ Works on chatgpt.com · claude.ai · gemini.google.com</span>
-        <span class="pill">🔒 No servers · No tracking</span>
-        <span class="pill">💰 One-time purchase</span>
+        <span class="pill"><b>/</b> Works on chatgpt.com · claude.ai · gemini.google.com</span>
+        <span class="pill">🔒 100% Local · Minimal permissions</span>
+        <span class="pill">💰 $6.99 one-time · No subscription</span>
       </div>
       <div class="demo">
         <div class="demo-bar"><i></i><i></i><i></i></div>
         <div class="composer">
           <div class="menu-float">
-            <div class="mh">PROMPTBOX · YOUR PROMPTS</div>
-            <div class="mi on"><div><div class="t">⚡ Code review &amp; refactor</div><div class="d">Review this code for bottlenecks…</div></div><div class="tag">CODING</div></div>
-            <div class="mi"><div><div class="t">⚡ Polish English</div><div class="d">Rewrite professionally…</div></div><div class="tag">WRITING</div></div>
-            <div class="mi"><div><div class="t">⚡ Key takeaways</div><div class="d">Summarize in 3-5 points…</div></div><div class="tag">GENERAL</div></div>
+            <div class="mh">PROMPTBOX · / COMMAND PALETTE</div>
+            <div class="mi on"><div><div class="t"><span class="sbadge">/</span> ★ Code review &amp; refactor</div><div class="d">[Language=TypeScript] · [code] block</div></div><div class="tag">CODING</div></div>
+            <div class="mi"><div><div class="t"><span class="sbadge">/</span> ★ Polish &amp; rewrite text</div><div class="d">[Tone:Professional|Concise|Friendly]</div></div><div class="tag">WRITING</div></div>
+            <div class="mi"><div><div class="t"><span class="sbadge">/</span> Key takeaways summary</div><div class="d">Summarize in 5 clear bullet points…</div></div><div class="tag">GENERAL</div></div>
           </div>
-          <div class="txt">Type <b>/</b> in any AI chat box…</div>
+          <div class="txt">Type <b>/</b> to insert a prompt — or save your current draft…</div>
           <div class="send">➤</div>
         </div>
       </div>
     </header>
 
     <section id="features">
-      <h2 class="center">Everything you need, nothing you don't</h2>
-      <p class="center-sub">A lightweight prompt manager built for daily AI users — not another bloated subscription app.</p>
+      <h2 class="center">Built like a command palette, priced like a coffee</h2>
+      <p class="center-sub">Everything power users need across AI chats — with zero cloud bloat or monthly rent.</p>
       <div class="grid">
         <div class="card">
-          <div class="ico">⚡</div>
-          <h3>Slash-Command Menu</h3>
-          <p>Type <b>/</b> plus a keyword in any supported AI chat. The menu appears instantly — pick a prompt and it fills the input box in one click.</p>
+          <div class="ico" style="font-family:'Cascadia Code',Consolas,monospace;font-weight:800;color:#38bdf8;">/</div>
+          <h3>Slash-Command Palette</h3>
+          <p>Type <b>/</b> plus a keyword in any supported AI chat. Search by title or folder, hit <b>Enter</b> or <b>Tab</b>, and insert instantly.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⌗</div>
+          <h3>Smart Variables Engine</h3>
+          <p>Go beyond basic placeholders: dropdowns <b>[Tone:Formal|Casual]</b>, defaults <b>[Lang=Python]</b>, and multi-line <b>[code]</b> editors.</p>
+        </div>
+        <div class="card">
+          <div class="ico">📥</div>
+          <h3>In-Chat Draft Capture</h3>
+          <p>Just wrote a great prompt in the chat box? Type <b>/</b> at the end to save your draft straight into PromptBox without switching tabs.</p>
+        </div>
+        <div class="card">
+          <div class="ico">★</div>
+          <h3>Pin, Search &amp; Edit</h3>
+          <p>Pin favorite prompts to the top of your <b>/</b> menu, search across folders instantly, edit in-place, or copy in one click.</p>
         </div>
         <div class="card">
           <div class="ico">🌐</div>
@@ -206,34 +228,19 @@
           <p>Your prompt library follows you across <b>ChatGPT</b>, <b>Claude</b> and <b>Gemini</b>. One extension, zero re-setup.</p>
         </div>
         <div class="card">
-          <div class="ico">📁</div>
-          <h3>Folders &amp; Categories</h3>
-          <p>Organize prompts into folders like Coding, Writing or your own. Filter instantly from the popup manager.</p>
-        </div>
-        <div class="card">
-          <div class="ico">⌗</div>
-          <h3>Dynamic Variables</h3>
-          <p>Write prompts with placeholders like <b>[language]</b> or <b>[topic]</b>. PromptBox asks for each value and fills them in for you.</p>
-        </div>
-        <div class="card">
           <div class="ico">⌨️</div>
           <h3>Full Keyboard Flow</h3>
-          <p>↑ ↓ to browse, Enter to insert, Esc to dismiss. Never touch the mouse mid-thought.</p>
+          <p>↑ ↓ to browse, Enter/Tab to insert, Ctrl+Enter for multi-line code blocks, Esc to dismiss. Never touch the mouse.</p>
         </div>
         <div class="card">
           <div class="ico">💾</div>
           <h3>JSON Import / Export</h3>
-          <p>Back up your entire library to a file, move it between browsers, or share it with your team. No lock-in.</p>
+          <p>Back up your entire library to a clean JSON file, move between browsers, or share prompt packs with teammates.</p>
         </div>
         <div class="card">
           <div class="ico">🔒</div>
-          <h3>Private by Design</h3>
-          <p>All data lives in your browser via chrome.storage. No backend, no analytics, no account — your prompts never leave your device.</p>
-        </div>
-        <div class="card">
-          <div class="ico">🎨</div>
-          <h3>Native Feel</h3>
-          <p>Dark &amp; light themes that blend with each AI site, keyboard-first interactions, zero clutter.</p>
+          <h3>Strict Minimal Permissions</h3>
+          <p>Only <code>storage</code> + the 3 AI chat domains. No <code>&lt;all_urls&gt;</code>, no account, no analytics — your prompts never leave your browser.</p>
         </div>
       </div>
     </section>
@@ -246,12 +253,12 @@
           <h3>FREE</h3>
           <div class="price">$0</div>
           <ul>
-            <li>Up to <b>5 saved prompts</b></li>
-            <li>Up to <b>2 custom folders</b></li>
-            <li>"/" quick-insert menu on all 3 platforms</li>
-            <li>Full keyboard navigation</li>
-            <li class="no">Variable fill-in templates</li>
-            <li class="no">JSON import / export</li>
+            <li>Up to <b>5 saved prompts</b> &amp; <b>2 custom folders</b></li>
+            <li>"/" command menu on all 3 AI platforms</li>
+            <li>Pin favorites (★), search, edit &amp; 1-click copy</li>
+            <li>In-chat draft capture (up to free limit)</li>
+            <li class="no">Smart variables (dropdowns, defaults &amp; code blocks)</li>
+            <li class="no">JSON import / export backup</li>
           </ul>
           <a class="buy" href="https://chromewebstore.google.com/detail/oknjopoijfmeckfmmkooggkionfedggf" target="_blank" rel="noopener">Install free from Chrome Web Store</a>
         </div>
@@ -260,10 +267,10 @@
           <h3>PRO</h3>
           <div class="price">$6.99<small> once</small></div>
           <ul>
-            <li><b>Unlimited prompts</b> &amp; <b>unlimited folders</b></li>
-            <li>Dynamic variable fill-in</li>
-            <li>JSON import / export backup</li>
-            <li>All future updates included</li>
+            <li><b>Unlimited prompts</b> &amp; <b>unlimited custom folders</b></li>
+            <li><b>Smart variables</b>: <code>[Tone:A|B]</code>, <code>[Lang=TS]</code> &amp; multi-line <code>[code]</code></li>
+            <li>JSON import / export full library backup</li>
+            <li>All future 2.x updates included</li>
             <li><b>Instant license key delivery by email</b></li>
             <li><b>7-day money-back guarantee</b></li>
           </ul>

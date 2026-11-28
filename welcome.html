@@ -81,9 +81,16 @@
     box-shadow: 0 10px 24px rgba(0,0,0,0.5);
     font-size: 12px;
   }
-  .menu-float .mi { padding: 6px 8px; border-radius: 7px; color: #e4e4e7; }
+  .menu-float .mi { padding: 6px 8px; border-radius: 7px; color: #e4e4e7; display: flex; align-items: center; gap: 6px; }
   .menu-float .mi b { color: #a5b4fc; font-weight: 600; }
   .menu-float .mi.on { background: #2d2d36; }
+  .smark {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; height: 16px; border-radius: 5px;
+    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    color: #fff; font-family: 'Cascadia Code', Consolas, monospace;
+    font-weight: 800; font-size: 11px; flex-shrink: 0;
+  }
   .foot {
     margin-top: 44px; text-align: center;
     color: #6e6e78; font-size: 13px;
@@ -121,15 +128,15 @@
         <div class="slash-demo">
           <span class="cursor"></span>
           <div class="menu-float">
-            <div class="mi on">⚡ <b>Code review</b> — Review this code…</div>
-            <div class="mi">⚡ <b>Polish English</b> — Rewrite professionally…</div>
-            <div class="mi">⚡ <b>Key takeaways</b> — Summarize in 3-5 points…</div>
+            <div class="mi on"><span class="smark">/</span> <b>Code review</b> — [Lang=TS] + [code]</div>
+            <div class="mi"><span class="smark">/</span> <b>Polish text</b> — [Tone:Formal|Concise]</div>
+            <div class="mi"><span class="smark">/</span> <b>Key takeaways</b> — 5 clear bullets…</div>
           </div>
         </div>
       </div>
     </div>
 
-    <p class="foot">Manage your library anytime from the <b>PromptBox toolbar icon</b> · Everything stays private in your browser</p>
+    <p class="foot">Tip: type <b>/</b> after any draft in chat to save it directly · Manage, pin &amp; search from the <b>PromptBox toolbar icon</b></p>
   </div>
 </body>
 </html>

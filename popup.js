@@ -1,27 +1,60 @@
-/* PromptBox popup logic */
+/* PromptBox popup logic — 100% English UI, search, edit, copy, pin & variable chips */
 const FREE_PROMPTS = 5;
 const FREE_CUSTOM_FOLDERS = 2;
 
 const DEFAULT_FOLDERS = [
-  { id: 'general', name: '通用', preset: true },
-  { id: 'coding', name: '编程', preset: true },
-  { id: 'writing', name: '写作', preset: true }
+  { id: 'general', name: 'General', preset: true },
+  { id: 'coding', name: 'Coding', preset: true },
+  { id: 'writing', name: 'Writing', preset: true }
 ];
+
 const DEFAULT_PROMPTS = [
-  { id: '1', title: '代码审查与重构', folder: 'coding', text: '请帮我审查以下代码，指出潜在性能瓶颈并给出重构后的干净版本：\n' },
-  { id: '2', title: '英文润色（学术/商务）', folder: 'writing', text: '请将以下内容润色为地道、专业的英文表达，保持原意不变：\n' },
-  { id: '3', title: '核心要点提炼', folder: 'general', text: '请用 3-5 个清晰的要点总结以下内容的核心结论与行动建议：\n' }
+  {
+    id: '1',
+    title: 'Code review & refactor',
+    folder: 'coding',
+    pinned: true,
+    text: 'Review the following [Language=TypeScript] code for bugs, edge cases, and performance bottlenecks, then provide a clean refactored version:\n\n[code]'
+  },
+  {
+    id: '2',
+    title: 'Polish & rewrite text',
+    folder: 'writing',
+    pinned: true,
+    text: 'Rewrite the following text in a [Tone:Professional|Concise|Friendly|Academic] tone while preserving its exact meaning:\n\n[text]'
+  },
+  {
+    id: '3',
+    title: 'Key takeaways summary',
+    folder: 'general',
+    pinned: false,
+    text: 'Summarize the core conclusions, key trade-offs, and concrete next steps from the text below into 5 clear bullet points:\n\n'
+  },
+  {
+    id: '4',
+    title: 'Explain from first principles',
+    folder: 'general',
+    pinned: false,
+    text: 'Explain this topic step by step from first principles, using a concrete real-world example and avoiding unnecessary jargon:\n\n'
+  }
 ];
 
 let prompts = [];
 let folders = [];
 let pro = false;
 let activeFolder = 'all';
+let searchQuery = '';
+let editingId = null;
 
 const $ = (id) => document.getElementById(id);
+const editorBox = $('editor-box');
+const editorHead = $('editor-head');
+const editorLabel = $('editor-label');
+const cancelEditBtn = $('cancel-edit-btn');
 const titleInput = $('title-input');
 const textInput = $('text-input');
 const addBtn = $('add-btn');
+const searchInput = $('search-input');
 const listEl = $('prompt-list');
 const quotaEl = $('quota');
 const planBadge = $('plan-badge');
@@ -35,31 +68,59 @@ const licenseInput = $('license-input');
 const licenseBtn = $('license-btn');
 const licenseNote = $('license-note');
 
-const VAR_RE = /\[[^\[\]\n]+\]/;
+const VAR_RE = /\[[^\[\]\n]{1,80}\]/;
+
+const LEGACY_FOLDER_MAP = { '\u901a\u7528': 'General', '\u7f16\u7a0b': 'Coding', '\u5199\u4f5c': 'Writing' };
+
+function normalizeFolders(rawFolders) {
+  if (!Array.isArray(rawFolders) || !rawFolders.length) return DEFAULT_FOLDERS;
+  return rawFolders.map((f) => {
+    if (f && f.preset && LEGACY_FOLDER_MAP[f.name]) {
+      return { ...f, name: LEGACY_FOLDER_MAP[f.name] };
+    }
+    return f;
+  });
+}
 
 function load() {
   chrome.storage.local.get(['prompts', 'folders', 'pb_pro'], (res) => {
     prompts = Array.isArray(res.prompts) && res.prompts.length ? res.prompts : DEFAULT_PROMPTS;
-    folders = Array.isArray(res.folders) && res.folders.length ? res.folders : DEFAULT_FOLDERS;
+    folders = normalizeFolders(res.folders);
     pro = res.pb_pro === true;
-    if (!res.prompts || !res.folders) chrome.storage.local.set({ prompts, folders });
+    if (!res.prompts || !res.folders) {
+      chrome.storage.local.set({ prompts, folders });
+    }
     render();
   });
 }
-function save(cb) { chrome.storage.local.set({ prompts, folders }, cb || render); }
+
+function save(cb) {
+  chrome.storage.local.set({ prompts, folders }, cb || render);
+}
+
 function folderName(id) {
   const f = folders.find((x) => x.id === id);
-  return f ? f.name : '通用';
+  return f ? f.name : 'General';
+}
+
+function sortPrompts(list) {
+  return list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 }
 
 // ---------- render ----------
-function render() { renderPlan(); renderFolders(); renderSelect(); renderList(); }
+function render() {
+  renderPlan();
+  renderFolders();
+  renderSelect();
+  renderEditorState();
+  renderList();
+}
 
 function renderPlan() {
   planBadge.textContent = pro ? 'PRO' : 'FREE';
   planBadge.className = 'badge ' + (pro ? 'pro' : 'free');
   quotaEl.textContent = pro
-    ? 'Unlimited prompts · unlimited folders · lifetime license'
+    ? 'Unlimited prompts · smart variables · JSON backup · lifetime license'
     : `${prompts.length}/${FREE_PROMPTS} prompts · ${folders.filter((f) => !f.preset).length}/${FREE_CUSTOM_FOLDERS} custom folders`;
   upgradeBtn.textContent = pro ? '✓ Pro Active' : 'Upgrade $6.99';
 
@@ -67,12 +128,28 @@ function renderPlan() {
     licenseInput.hidden = true;
     licenseBtn.textContent = 'Deactivate this device';
     licenseNote.className = 'license-note ok';
-    licenseNote.textContent = 'Licensed ✓' + (PBPayment.getInstanceId() ? ' · device id …' + String(PBPayment.getInstanceId()).slice(-6) : '');
+    licenseNote.textContent =
+      'Licensed ✓' +
+      (PBPayment.getInstanceId() ? ' · device id …' + String(PBPayment.getInstanceId()).slice(-6) : '');
   } else {
     licenseInput.hidden = false;
     licenseBtn.textContent = 'Activate';
     licenseNote.className = 'license-note';
-    licenseNote.textContent = 'After checkout you\u2019ll receive a license key by email \u2014 paste it here to unlock Pro.';
+    licenseNote.textContent =
+      'After checkout you\u2019ll receive a license key by email \u2014 paste it here to unlock Pro.';
+  }
+}
+
+function renderEditorState() {
+  if (editingId) {
+    editorBox.classList.add('editing');
+    editorHead.hidden = false;
+    editorLabel.textContent = 'Editing prompt';
+    addBtn.textContent = '✓ Update Prompt';
+  } else {
+    editorBox.classList.remove('editing');
+    editorHead.hidden = true;
+    addBtn.textContent = '+ Save Prompt';
   }
 }
 
@@ -84,28 +161,43 @@ function renderFolders() {
     b.className = 'chip' + (activeFolder === key ? ' on' : '') + (cls ? ' ' + cls : '');
     b.innerHTML = label;
     if (extra) b.appendChild(extra);
-    b.onclick = () => { if (!extra) { activeFolder = key; render(); } };
+    b.onclick = () => {
+      if (!extra) {
+        activeFolder = key;
+        render();
+      }
+    };
     return b;
   };
-  folderBar.appendChild(mk('All', 'all'));
+  folderBar.appendChild(mk(`All <span class="cnt">${prompts.length}</span>`, 'all'));
   folders.forEach((f) => {
     const count = prompts.filter((p) => p.folder === f.id).length;
-    let fx = null;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (activeFolder === f.id ? ' on' : '');
+    b.innerHTML = `${esc(folderName(f.id))} <span class="cnt">${count}</span>`;
+    b.onclick = () => {
+      activeFolder = f.id;
+      render();
+    };
     if (!f.preset) {
-      fx = document.createElement('span');
+      const fx = document.createElement('span');
       fx.className = 'fx';
       fx.textContent = '×';
       fx.title = 'Delete folder';
       fx.onclick = (e) => {
         e.stopPropagation();
-        if (!confirm(`Delete folder "${f.name}"? Prompts inside move to 通用.`)) return;
+        if (!confirm(`Delete folder "${f.name}"? Prompts inside will move to General.`)) return;
         folders = folders.filter((x) => x.id !== f.id);
-        prompts.forEach((p) => { if (p.folder === f.id) p.folder = 'general'; });
+        prompts.forEach((p) => {
+          if (p.folder === f.id) p.folder = 'general';
+        });
         if (activeFolder === f.id) activeFolder = 'all';
         save();
       };
+      b.appendChild(fx);
     }
-    folderBar.appendChild(mk(`${folderName(f.id)} <span class="cnt">${count}</span>`, f.id, fx));
+    folderBar.appendChild(b);
   });
   const add = document.createElement('button');
   add.type = 'button';
@@ -117,6 +209,7 @@ function renderFolders() {
 }
 
 function renderSelect() {
+  const prev = folderSelect.value;
   folderSelect.innerHTML = '';
   folders.forEach((f) => {
     const o = document.createElement('option');
@@ -124,36 +217,103 @@ function renderSelect() {
     o.textContent = f.name;
     folderSelect.appendChild(o);
   });
+  if (prev && folders.some((f) => f.id === prev)) {
+    folderSelect.value = prev;
+  }
 }
 
 function renderList() {
   listEl.innerHTML = '';
-  const shown = activeFolder === 'all' ? prompts : prompts.filter((p) => p.folder === activeFolder);
+  const q = searchQuery.trim().toLowerCase();
+  let shown = activeFolder === 'all' ? prompts : prompts.filter((p) => p.folder === activeFolder);
+  if (q) {
+    shown = shown.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.text.toLowerCase().includes(q) ||
+        folderName(p.folder).toLowerCase().includes(q)
+    );
+  }
+  shown = sortPrompts(shown);
+
   if (!shown.length) {
-    listEl.innerHTML = '<div class="card" style="justify-content:center;color:var(--muted);font-size:12px">No prompts in this folder yet</div>';
+    listEl.innerHTML =
+      '<div class="card" style="justify-content:center;color:var(--muted);font-size:12px">' +
+      (q ? 'No prompts match your search' : 'No prompts in this folder yet') +
+      '</div>';
     return;
   }
+
   shown.forEach((item) => {
     const card = document.createElement('div');
     card.className = 'card';
+
     const main = document.createElement('div');
     main.className = 'card-main';
-    const tags =
-      (VAR_RE.test(item.text) ? '<span class="ptag">⌗ vars</span>' : '') +
-      (pro ? '' : '');
+    main.title = 'Click to view or edit prompt';
+    const hasVar = VAR_RE.test(item.text);
+    const tags = hasVar ? `<span class="ptag">⌗ vars${pro ? '' : ' · PRO'}</span>` : '';
     main.innerHTML =
-      `<div class="card-title">${esc(item.title)} ${tags}</div>` +
-      `<div class="card-meta">${esc(folderName(item.folder))} · ${esc(item.text.slice(0, 60))}</div>`;
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'del-btn';
-    del.textContent = 'Delete';
-    del.onclick = () => {
+      `<div class="card-title"><span class="slash-mark">/</span>${esc(item.title)} ${tags}</div>` +
+      `<div class="card-meta">${esc(folderName(item.folder))} · ${esc(item.text.replace(/\s+/g, ' ').slice(0, 68))}</div>`;
+    main.onclick = () => startEdit(item);
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const pinBtn = document.createElement('button');
+    pinBtn.type = 'button';
+    pinBtn.className = 'act-btn pin' + (item.pinned ? ' on' : '');
+    pinBtn.textContent = item.pinned ? '★' : '☆';
+    pinBtn.title = item.pinned ? 'Unpin prompt' : 'Pin to top of / menu';
+    pinBtn.onclick = () => {
+      item.pinned = !item.pinned;
+      save();
+    };
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'act-btn';
+    copyBtn.textContent = 'Copy';
+    copyBtn.title = 'Copy prompt text to clipboard';
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(item.text);
+        copyBtn.textContent = '✓';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = 'Copy';
+          copyBtn.classList.remove('copied');
+        }, 1200);
+      } catch {
+        /* ignore clipboard failure */
+      }
+    };
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'act-btn';
+    editBtn.textContent = 'Edit';
+    editBtn.onclick = () => startEdit(item);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'act-btn del';
+    delBtn.textContent = '×';
+    delBtn.title = 'Delete prompt';
+    delBtn.onclick = () => {
+      if (editingId === item.id) cancelEdit();
       prompts = prompts.filter((p) => p.id !== item.id);
       save();
     };
+
+    actions.appendChild(pinBtn);
+    actions.appendChild(copyBtn);
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+
     card.appendChild(main);
-    card.appendChild(del);
+    card.appendChild(actions);
     listEl.appendChild(card);
   });
 }
@@ -165,11 +325,50 @@ function esc(s) {
 }
 
 // ---------- actions ----------
+function startEdit(item) {
+  editingId = item.id;
+  titleInput.value = item.title;
+  textInput.value = item.text;
+  if (folders.some((f) => f.id === item.folder)) {
+    folderSelect.value = item.folder;
+  }
+  renderEditorState();
+  titleInput.focus();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelEdit() {
+  editingId = null;
+  titleInput.value = '';
+  textInput.value = '';
+  renderEditorState();
+}
+
+cancelEditBtn.onclick = cancelEdit;
+
+document.querySelectorAll('.vchip').forEach((btn) => {
+  btn.onclick = () => {
+    const ins = btn.dataset.ins || '[variable]';
+    const start = textInput.selectionStart ?? textInput.value.length;
+    const end = textInput.selectionEnd ?? textInput.value.length;
+    textInput.value = textInput.value.slice(0, start) + ins + textInput.value.slice(end);
+    textInput.focus();
+    textInput.selectionStart = textInput.selectionEnd = start + ins.length;
+  };
+});
+
+searchInput.oninput = () => {
+  searchQuery = searchInput.value;
+  renderList();
+};
+
 function newFolder() {
   const name = prompt('New folder name:');
   if (!name || !name.trim()) return;
   if (!pro && folders.filter((f) => !f.preset).length >= FREE_CUSTOM_FOLDERS) {
-    alert(`Free version allows ${FREE_CUSTOM_FOLDERS} custom folders.\nUpgrade to Pro ($6.99 lifetime) for unlimited folders.`);
+    alert(
+      `Free version allows ${FREE_CUSTOM_FOLDERS} custom folders.\nUpgrade to Pro ($6.99 lifetime) for unlimited folders.`
+    );
     return;
   }
   folders.push({ id: 'f' + Date.now(), name: name.trim().slice(0, 20), preset: false });
@@ -179,17 +378,50 @@ function newFolder() {
 addBtn.onclick = () => {
   const title = titleInput.value.trim();
   const text = textInput.value.trim();
-  if (!title || !text) return;
-  if (!pro && prompts.length >= FREE_PROMPTS) {
-    alert(`Free version allows ${FREE_PROMPTS} prompts.\nUpgrade to Pro ($6.99 lifetime) for unlimited prompts.`);
+  if (!title || !text) {
+    titleInput.focus();
     return;
   }
-  prompts.unshift({ id: Date.now().toString(), title, text, folder: folderSelect.value });
-  save(() => { titleInput.value = ''; textInput.value = ''; render(); });
+
+  if (editingId) {
+    const target = prompts.find((p) => p.id === editingId);
+    if (target) {
+      target.title = title;
+      target.text = text;
+      target.folder = folderSelect.value;
+    }
+    editingId = null;
+    save(() => {
+      titleInput.value = '';
+      textInput.value = '';
+      render();
+    });
+    return;
+  }
+
+  if (!pro && prompts.length >= FREE_PROMPTS) {
+    alert(
+      `Free version allows ${FREE_PROMPTS} saved prompts.\nUpgrade to Pro ($6.99 lifetime) for unlimited prompts, smart variables & JSON backup.`
+    );
+    return;
+  }
+
+  prompts.unshift({
+    id: Date.now().toString(),
+    title,
+    text,
+    folder: folderSelect.value,
+    pinned: false
+  });
+  save(() => {
+    titleInput.value = '';
+    textInput.value = '';
+    render();
+  });
 };
 
 upgradeBtn.onclick = () => {
-  PBPayment.openCheckout(); // Creem Checkout page
+  PBPayment.openCheckout();
 };
 
 licenseBtn.onclick = async () => {
@@ -215,8 +447,10 @@ licenseBtn.onclick = async () => {
 };
 
 exportBtn.onclick = () => {
-  if (!pro) return needPro('Export/Import backup is a Pro feature');
-  const blob = new Blob([JSON.stringify({ app: 'promptbox', version: 2, prompts, folders }, null, 2)], { type: 'application/json' });
+  if (!pro) return needPro('Export/Import JSON backup is a Pro feature');
+  const blob = new Blob([JSON.stringify({ app: 'promptbox', version: 2, prompts, folders }, null, 2)], {
+    type: 'application/json'
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -226,7 +460,7 @@ exportBtn.onclick = () => {
 };
 
 importBtn.onclick = () => {
-  if (!pro) return needPro('Export/Import backup is a Pro feature');
+  if (!pro) return needPro('Export/Import JSON backup is a Pro feature');
   importFile.click();
 };
 
@@ -250,8 +484,20 @@ importFile.onchange = () => {
       const have = new Set(prompts.map(key));
       const incoming = ps
         .filter((p) => !have.has(key(p)))
-        .map((p) => ({ id: Date.now().toString() + Math.random().toString(36).slice(2, 6), title: p.title, text: p.text, folder: p.folder || 'general' }));
-      if (fsIn) fsIn.forEach((fo) => { if (fo && fo.id && fo.name && !folders.some((x) => x.id === fo.id)) folders.push({ id: fo.id, name: fo.name, preset: !!fo.preset }); });
+        .map((p) => ({
+          id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+          title: p.title,
+          text: p.text,
+          folder: p.folder || 'general',
+          pinned: !!p.pinned
+        }));
+      if (fsIn) {
+        fsIn.forEach((fo) => {
+          if (fo && fo.id && fo.name && !folders.some((x) => x.id === fo.id)) {
+            folders.push({ id: fo.id, name: fo.name, preset: !!fo.preset });
+          }
+        });
+      }
       prompts = incoming.concat(prompts);
       save();
     } catch (e) {
@@ -267,8 +513,14 @@ function needPro(msg) {
   PBPayment.openCheckout();
 }
 
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.prompts) {
+    prompts = changes.prompts.newValue || [];
+    render();
+  }
+});
+
 PBPayment.init().then(() => {
   load();
-  // silent license re-check: a revoked/expired key falls back to Free
   PBPayment.validateStored().then(() => render());
 });

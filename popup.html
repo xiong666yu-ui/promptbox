@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head><meta charset="UTF-8"><link rel="stylesheet" href="popup.css"></head>
 <body>
   <header class="hd">
@@ -20,13 +20,28 @@
 
   <div id="folder-bar" class="folder-bar"></div>
 
-  <div class="add-form">
-    <input type="text" id="title-input" placeholder="Prompt title…" />
-    <textarea id="text-input" placeholder="Prompt text — use [variable] for fill-in, e.g. Write a poem about [topic]"></textarea>
+  <div class="add-form" id="editor-box">
+    <div class="editor-head" id="editor-head" hidden>
+      <span id="editor-label">Editing prompt</span>
+      <button type="button" id="cancel-edit-btn" class="link-btn">Cancel</button>
+    </div>
+    <input type="text" id="title-input" placeholder="Prompt title (type / + keyword in chat to summon)…" />
+    <textarea id="text-input" placeholder="Prompt text — try [topic], [Lang=Python], [Tone:Formal|Casual], or [code]"></textarea>
+    <div class="var-chips" title="Click to insert dynamic variable syntax (Pro)">
+      <span class="var-hint">Insert var:</span>
+      <button type="button" class="vchip" data-ins="[topic]">[var]</button>
+      <button type="button" class="vchip" data-ins="[Language=Python]">[default]</button>
+      <button type="button" class="vchip" data-ins="[Tone:Professional|Concise|Friendly]">[dropdown]</button>
+      <button type="button" class="vchip" data-ins="[code]">[code block]</button>
+    </div>
     <div class="form-row">
       <select id="folder-select"></select>
-      <button id="add-btn" class="btn-primary">+ Save</button>
+      <button id="add-btn" class="btn-primary">+ Save Prompt</button>
     </div>
+  </div>
+
+  <div class="search-wrap">
+    <input type="search" id="search-input" placeholder="Search saved prompts…" autocomplete="off" />
   </div>
 
   <div class="list" id="prompt-list"></div>

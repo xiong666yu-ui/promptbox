@@ -1,80 +1,55 @@
-# PromptBox — Chrome Web Store Listing Assets
+# PromptBox — Chrome Web Store Listing Assets (v2.1.0)
 
 ## Store Title (max 45 chars is ideal)
 
-**PromptBox: Prompt Manager for AI Chats**
-
-> Alternative: "PromptBox — AI Prompt Manager & '/'' Menu"
+**PromptBox — "/" Prompts for ChatGPT, Claude & Gemini**
 
 ## Short Description (max 132 chars)
 
-> Insert AI prompts with "/" on ChatGPT, Claude & Gemini. Folders, variable fill-in, JSON backup. One-time purchase — no subscription.
+> Type "/" to insert & save AI prompts on ChatGPT, Claude & Gemini. Smart dropdown/code variables, folders, backup. One-time $6.99.
 
-(128 characters ✓)
+(129 characters ✓)
 
 ## Detailed Description
 
 **Stop retyping the same prompts. Type "/" instead.**
 
-PromptBox is the lightweight prompt manager built for people who use ChatGPT, Claude, and Gemini every day — and refuse to pay a monthly subscription just to save a few snippets.
+PromptBox turns `/` into a fast, keyboard-first command palette inside **ChatGPT**, **Claude**, and **Gemini** — built for people who juggle all three AI chats every day and refuse to pay a $9/month subscription just to organize text templates.
 
-### ⚡ Type "/" to insert any prompt
-Just type `/` followed by a keyword in any supported AI chat box. A clean, native-feeling menu pops up instantly. Pick a prompt with your mouse — or with ↑ ↓ and Enter, without ever leaving the keyboard.
+### `/` Instant Slash-Command Palette
+Type `/` followed by a keyword inside any supported AI chat box. Search across titles and folders, navigate with `↑` `↓`, and press `Enter` or `Tab` to insert — without ever touching the mouse.
 
-### 🌐 Works across all three major AI chatbots
-One extension, three platforms: **ChatGPT** (chatgpt.com), **Claude** (claude.ai), and **Gemini** (gemini.google.com). Your prompt library follows you everywhere.
+### ⌗ Smart Variables Engine (Pro)
+Turn static snippets into reusable interactive workflows:
+- **Dropdown selectors:** `[Tone:Professional|Concise|Friendly|Academic]` renders a clean dropdown menu.
+- **Default values:** `[Language=TypeScript]` pre-fills sensible defaults so one hit of Enter inserts immediately.
+- **Multi-line code & text blocks:** `[code]`, `[text]`, or `[notes...]` automatically expand into multi-line editors (`Ctrl+Enter` to insert).
 
-### 🗂 Organize with folders
-Group prompts into folders like General, Coding, or Writing — create your own in one click. Filter instantly from the popup.
+### 📥 In-Chat Draft Capture
+Just wrote a great prompt right inside the AI chat box? Type `/` at the end of your draft and select **Save current draft to PromptBox** — save it straight to your library without switching tabs.
 
-### ⌗ Dynamic variable fill-in (Pro)
-Write prompts with placeholders like:
+### ★ Pin, Search, Edit & One-Click Copy
+- Pin (`★`) your daily-driver prompts so they always stay at the top of the `/` menu.
+- Instant full-text search, custom folders, in-place editing, and one-click clipboard copy from the toolbar popup.
 
-> "Write a unit test in [language] for the following function: [code]"
+### 💾 JSON Import / Export Backup (Pro)
+Own your library. Export all prompts and folders to a clean JSON file, move between browsers, or share prompt packs with teammates. Smart merge prevents duplicates.
 
-When you insert it, PromptBox asks for each variable in a small dialog, fills everything in, and drops the finished prompt straight into the chat. No more manual find-and-replace.
+### 🔒 Private & Minimal Permissions by Design
+Everything lives locally in your browser via `chrome.storage.local`.
+- **No `<all_urls>` access** — strictly scoped to `chatgpt.com`, `claude.ai`, and `gemini.google.com`.
+- **No accounts, no cloud scraping, no analytics, no tracking.** Your prompts and AI chats never leave your device.
 
-### 💾 JSON import / export (Pro)
-Own your data. Export your entire prompt library to a JSON file, back it up, move it between browsers, or share it with your team. Import merges intelligently — no duplicates.
-
-### 🔒 Private by design
-Everything is stored locally in your browser via chrome.storage.local. **No servers, no accounts, no analytics, no tracking.** Your prompts never leave your device.
-
-### 💰 Pay once. Use forever.
-Other prompt managers charge $5–10 *per month*. PromptBox Pro is a **one-time purchase of $6.99** — lifetime license, all future updates included. No subscription. No "per seat". No nonsense.
+### 💰 Pay Once ($6.99). Own Forever.
+Other prompt managers charge $5–10 *every month*. PromptBox Pro is a **one-time purchase of $6.99** — lifetime license, 7-day money-back guarantee, no recurring billing.
 
 **Free vs Pro**
-| Feature | Free | Pro |
+| Feature | Free | Pro ($6.99 once) |
 |---|---|---|
-| "/" quick-insert menu | ✓ | ✓ |
-| Keyboard navigation | ✓ | ✓ |
+| `/` command palette on ChatGPT, Claude & Gemini | ✓ | ✓ |
+| Pin (`★`), instant search, in-place edit & copy | ✓ | ✓ |
+| In-chat draft capture | ✓ (up to 5) | ✓ Unlimited |
 | Saved prompts | 5 | Unlimited |
-| Folders | 2 custom | Unlimited |
-| Variable fill-in | — | ✓ |
-| JSON import/export | — | ✓ |
-
----
-
-## Permission Justifications (for the store review form)
-
-### `storage`
-PromptBox stores the user's saved prompts, folder names, and license state locally in the browser using `chrome.storage.local`. No data is transmitted anywhere; there is no backend server. This permission is the sole persistence mechanism of the product.
-
-### `host_permissions: https://chatgpt.com/*, https://claude.ai/*, https://gemini.google.com/*`
-The core feature of PromptBox is a "/"-triggered prompt insertion menu that appears inside the chat input box of the three supported AI platforms. The content script needs to run on these hosts to (1) detect when the user types "/" in the chat input, (2) display the prompt-selection menu, and (3) insert the selected prompt text into the input box when the user chooses one. The extension does not read, modify, or transmit page content or conversation data. Restricting these hosts to exactly the three supported domains keeps the permission surface minimal.
-
-### Single purpose
-A prompt manager that saves and quickly inserts reusable AI prompts on supported AI chat sites.
-
-## Store Category
-**Productivity** → Tools
-
-## Suggested Tags
-prompt manager, ChatGPT, Claude, Gemini, AI prompts, snippets, productivity, GPT prompts
-
-## Screenshots checklist (1280×800 or 640×400)
-1. "/" menu open on ChatGPT (hero shot)
-2. Variable fill-in dialog in action
-3. Popup manager with folders & Pro badge
-4. "Pay once" pricing comparison card
-5. Privacy-first statement card
+| Custom folders | 2 | Unlimited |
+| Smart variables (`[Tone:A|B]`, `[Lang=TS]`, `[code]`) | — | ✓ |
+| JSON import / export backup | — | ✓ |
