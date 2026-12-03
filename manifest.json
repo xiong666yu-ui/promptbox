@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "PromptBox — Prompt Manager for ChatGPT, Claude & Gemini",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Type '/' to insert & save AI prompts on ChatGPT, Claude and Gemini. Smart dropdown/code variables, folders, search & backup.",
   "permissions": ["storage"],
   "background": { "service_worker": "background.js" },
   "host_permissions": [
     "https://chatgpt.com/*",
     "https://claude.ai/*",
-    "https://gemini.google.com/*"
+    "https://gemini.google.com/*",
+    "https://api.getpromptbox.me/*"
   ],
   "icons": {
     "16": "icons/icon16.png",

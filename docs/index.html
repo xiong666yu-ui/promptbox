@@ -13,10 +13,10 @@
   body {
     font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
     background:
-      radial-gradient(ellipse 1000px 620px at 80% 0%, rgba(99,102,241,0.18) 0%, transparent 60%),
-      radial-gradient(ellipse 800px 520px at 8% 100%, rgba(14,165,233,0.13) 0%, transparent 60%),
-      #0a0c12;
-    color: #f4f4f5;
+      radial-gradient(ellipse 1000px 620px at 80% 0%, rgba(168,85,247,0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 800px 520px at 8% 100%, rgba(56,189,248,0.16) 0%, transparent 60%),
+      #070911;
+    color: #f4f5f9;
     line-height: 1.6;
   }
   .wrap { max-width: 1060px; margin: 0 auto; padding: 0 28px; }
@@ -24,13 +24,14 @@
   /* nav */
   nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
   .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 19px; }
-  .brand img { width: 40px; height: 40px; border-radius: 11px; }
-  .brand em { font-style: normal; color: #a5b4fc; }
+  .brand img { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 0 18px rgba(139,92,246,0.4); }
+  .brand em { font-style: normal; color: #c4b5fd; }
   nav .links a { color: #a6a6b0; text-decoration: none; font-size: 14px; margin-left: 26px; }
   nav .links a:hover { color: #fff; }
   nav .links a.cta {
     color: #fff; font-weight: 700;
-    background: linear-gradient(135deg, #6366f1, #0ea5e9);
+    background: linear-gradient(135deg, #a855f7, #6366f1 50%, #38bdf8);
+    box-shadow: 0 4px 18px rgba(139,92,246,0.35);
     padding: 8px 18px; border-radius: 99px;
   }
 
@@ -38,15 +39,30 @@
   .hero { text-align: center; padding: 72px 0 64px; }
   .hero h1 { font-size: 52px; line-height: 1.15; letter-spacing: -1.5px; font-weight: 800; }
   .hero h1 .hl {
-    background: linear-gradient(90deg, #a5b4fc, #38bdf8);
+    background: linear-gradient(90deg, #c084fc, #818cf8 50%, #38bdf8);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .hero .sub { margin: 22px auto 0; max-width: 640px; font-size: 18px; color: #a6a6b0; }
   .hero .sub b { color: #e4e4e7; }
-  .badge-row { margin-top: 30px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .hero-actions { margin-top: 28px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .store-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 12px; text-decoration: none;
+    font-size: 14px; font-weight: 700; transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+  }
+  .store-btn.primary {
+    background: linear-gradient(135deg, #a855f7, #6366f1 50%, #38bdf8);
+    color: #fff; box-shadow: 0 8px 26px rgba(139,92,246,0.38);
+  }
+  .store-btn.secondary {
+    background: rgba(18, 22, 36, 0.78); color: #f4f5f9;
+    border: 1px solid rgba(167,139,250,0.35);
+  }
+  .store-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .badge-row { margin-top: 26px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
   .pill {
     font-size: 13px; color: #c9c9d1;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(129,140,248,0.35);
+    background: rgba(18,22,36,0.72); border: 1px solid rgba(167,139,250,0.32);
     padding: 7px 16px; border-radius: 99px;
   }
 
@@ -140,10 +156,13 @@
     padding: 12px; border-radius: 12px; text-decoration: none;
     font-weight: 700; font-size: 14px;
   }
-  .plan.free .buy { border: 1px solid #3a3a41; color: #d4d4d8; }
+  .plan.free .buy-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+  .plan.free .buy-group .buy { margin-top: 0; font-size: 12.5px; padding: 11px 8px; }
+  .plan.free .buy { border: 1px solid rgba(167,139,250,0.3); color: #e4e4e7; background: rgba(18,22,36,0.72); }
+  .plan.free .buy:hover { border-color: #38bdf8; }
   .plan.pro .buy {
-    background: linear-gradient(135deg, #6366f1, #0ea5e9); color: #fff;
-    box-shadow: 0 8px 26px rgba(99,102,241,0.35);
+    background: linear-gradient(135deg, #a855f7, #6366f1 50%, #38bdf8); color: #fff;
+    box-shadow: 0 8px 26px rgba(139,92,246,0.38);
   }
 
   /* footer */
@@ -179,6 +198,10 @@
     <header class="hero">
       <h1>Instant <span class="hl">"/" Slash Commands</span><br>for ChatGPT, Claude &amp; Gemini</h1>
       <p class="sub">Stop retyping the same prompts. Save once, summon everywhere with a single <b>/</b> — no copy, no paste, no subscription. <b>100% local &amp; private.</b></p>
+      <div class="hero-actions">
+        <a class="store-btn primary" href="https://chromewebstore.google.com/detail/oknjopoijfmeckfmmkooggkionfedggf" target="_blank" rel="noopener">Install on Chrome Web Store</a>
+        <a class="store-btn secondary" href="https://microsoftedge.microsoft.com/addons/detail/ocdkgogpabfdoemhambkhopjdaoehdae" target="_blank" rel="noopener">Install on Microsoft Edge</a>
+      </div>
       <div class="badge-row">
         <span class="pill"><b>/</b> Works on chatgpt.com · claude.ai · gemini.google.com</span>
         <span class="pill">🔒 100% Local · Minimal permissions</span>
@@ -261,7 +284,10 @@
             <li class="no">Smart variables (dropdowns, defaults &amp; code blocks)</li>
             <li class="no">JSON import / export backup</li>
           </ul>
-          <a class="buy" href="https://chromewebstore.google.com/detail/oknjopoijfmeckfmmkooggkionfedggf" target="_blank" rel="noopener">Install free from Chrome Web Store</a>
+          <div class="buy-group">
+            <a class="buy" href="https://chromewebstore.google.com/detail/oknjopoijfmeckfmmkooggkionfedggf" target="_blank" rel="noopener">Chrome Web Store</a>
+            <a class="buy" href="https://microsoftedge.microsoft.com/addons/detail/ocdkgogpabfdoemhambkhopjdaoehdae" target="_blank" rel="noopener">Microsoft Edge</a>
+          </div>
         </div>
         <div class="plan pro">
           <div class="flag">LIFETIME · ONE-TIME PAYMENT</div>
