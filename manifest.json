@@ -1,14 +1,17 @@
 {
   "manifest_version": 3,
   "name": "PromptBox — Prompt Manager for ChatGPT, Claude & Gemini",
-  "version": "2.1.1",
-  "description": "Type '/' to insert & save AI prompts on ChatGPT, Claude and Gemini. Smart dropdown/code variables, folders, search & backup.",
+  "version": "2.2.0",
+  "description": "Type '/' to insert & save AI prompts on ChatGPT, Claude, Gemini, Perplexity, Grok & DeepSeek. Smart variables & JSON backup.",
   "permissions": ["storage"],
   "background": { "service_worker": "background.js" },
   "host_permissions": [
     "https://chatgpt.com/*",
     "https://claude.ai/*",
     "https://gemini.google.com/*",
+    "https://www.perplexity.ai/*",
+    "https://grok.com/*",
+    "https://chat.deepseek.com/*",
     "https://api.getpromptbox.me/*"
   ],
   "icons": {
@@ -27,7 +30,14 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://chatgpt.com/*", "https://claude.ai/*", "https://gemini.google.com/*"],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://www.perplexity.ai/*",
+        "https://grok.com/*",
+        "https://chat.deepseek.com/*"
+      ],
       "js": ["payment.js", "content.js"],
       "css": ["inject.css"]
     }

@@ -1,8 +1,8 @@
-/* PromptBox content script — ChatGPT / Claude / Gemini */
+/* PromptBox content script — ChatGPT / Claude / Gemini / Perplexity / Grok / DeepSeek */
 (function () {
   'use strict';
 
-  const FREE_PROMPTS = 5;
+  const FREE_PROMPTS = 20;
 
   const DEFAULT_FOLDERS = [
     { id: 'general', name: 'General', preset: true },
@@ -317,13 +317,31 @@
     }
   }
 
+  function copyFallback(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showInfoToast('Copied to clipboard — press Ctrl+V to paste'),
+        () => showInfoToast('Could not auto-insert; please copy from PromptBox popup')
+      );
+    } else {
+      showInfoToast('Could not auto-insert; please copy from PromptBox popup');
+    }
+  }
+
   function insertFinal(text) {
     hideMenu();
     closeModal();
     const ed = activeEditor;
-    if (!ed || !isEditable(ed)) return;
+    if (!ed || !isEditable(ed)) {
+      copyFallback(text);
+      activeEditor = null;
+      slashInfo = null;
+      return;
+    }
     ed.focus();
-    if (slashInfo && slashInfo.len > 0) {
+    const before = getText(ed) || '';
+    const slashLen = slashInfo && slashInfo.len > 0 ? slashInfo.len : 0;
+    if (slashLen > 0) {
       if (ed.tagName === 'TEXTAREA') {
         const next = ed.value.slice(0, slashInfo.start) + text;
         const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(ed), 'value').set;
@@ -331,11 +349,15 @@
         ed.dispatchEvent(new Event('input', { bubbles: true }));
         ed.selectionStart = ed.selectionEnd = slashInfo.start + text.length;
       } else {
-        for (let i = 0; i < slashInfo.len; i++) document.execCommand('delete');
+        for (let i = 0; i < slashLen; i++) document.execCommand('delete');
         typeInto(ed, text);
       }
     } else {
       typeInto(ed, text);
+    }
+    const after = getText(ed) || '';
+    if (ed.tagName !== 'TEXTAREA' && text.length > 0 && after.length <= before.length - slashLen) {
+      copyFallback(text);
     }
     activeEditor = null;
     slashInfo = null;
@@ -355,8 +377,12 @@
     }
     const item = entry.item;
     if (HAS_VAR.test(item.text)) {
-      if (!pro) {
-        showUpgradeToast('Smart variables (dropdowns, defaults & code blocks) are a Pro feature');
+      const parsed = parseVariables(item.text);
+      const hasAdvancedVar = parsed.some(
+        (v) => v.kind === 'select' || v.kind === 'textarea' || Boolean(v.defaultValue)
+      );
+      if (hasAdvancedVar && !pro) {
+        showUpgradeToast('Advanced variables (dropdowns, defaults & code blocks) are a Pro feature');
         return;
       }
       openVarModal(item);
@@ -609,6 +635,17 @@
           }
         }
         return;
+      }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'p') {
+        const targetEd = isEditable(document.activeElement) ? document.activeElement : activeEditor;
+        if (targetEd && isEditable(targetEd)) {
+          e.preventDefault();
+          e.stopPropagation();
+          activeEditor = targetEd;
+          slashInfo = { start: 0, len: 0 };
+          showMenu(targetEd, '', (getText(targetEd) || '').trim());
+          return;
+        }
       }
       const menuOpen = menuEl && menuEl.style.display === 'block';
       if (!menuOpen) return;

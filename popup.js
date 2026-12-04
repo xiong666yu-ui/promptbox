@@ -1,6 +1,6 @@
 /* PromptBox popup logic — 100% English UI, search, edit, copy, pin & variable chips */
-const FREE_PROMPTS = 5;
-const FREE_CUSTOM_FOLDERS = 2;
+const FREE_PROMPTS = 20;
+const FREE_CUSTOM_FOLDERS = 5;
 
 const DEFAULT_FOLDERS = [
   { id: 'general', name: 'General', preset: true },
@@ -83,14 +83,17 @@ function normalizeFolders(rawFolders) {
 }
 
 function load() {
-  chrome.storage.local.get(['prompts', 'folders', 'pb_pro'], (res) => {
-    prompts = Array.isArray(res.prompts) && res.prompts.length ? res.prompts : DEFAULT_PROMPTS;
-    folders = normalizeFolders(res.folders);
-    pro = res.pb_pro === true;
-    if (!res.prompts || !res.folders) {
-      chrome.storage.local.set({ prompts, folders });
-    }
-    render();
+  return new Promise((resolve) => {
+    chrome.storage.local.get(['prompts', 'folders', 'pb_pro'], (res) => {
+      prompts = Array.isArray(res.prompts) && res.prompts.length ? res.prompts : DEFAULT_PROMPTS;
+      folders = normalizeFolders(res.folders);
+      pro = res.pb_pro === true;
+      if (!res.prompts || !res.folders) {
+        chrome.storage.local.set({ prompts, folders });
+      }
+      render();
+      resolve();
+    });
   });
 }
 
@@ -401,7 +404,7 @@ addBtn.onclick = () => {
 
   if (!pro && prompts.length >= FREE_PROMPTS) {
     alert(
-      `Free version allows ${FREE_PROMPTS} saved prompts.\nUpgrade to Pro ($6.99 lifetime) for unlimited prompts, smart variables & JSON backup.`
+      `Free version allows ${FREE_PROMPTS} saved prompts.\nUpgrade to Pro ($6.99 lifetime) for unlimited prompts & advanced smart variables.`
     );
     return;
   }
@@ -426,8 +429,26 @@ upgradeBtn.onclick = () => {
 
 licenseBtn.onclick = async () => {
   if (pro) {
-    await PBPayment.deactivate();
-    render();
+    licenseBtn.disabled = true;
+    licenseBtn.textContent = 'Deactivating…';
+    licenseNote.className = 'license-note';
+    licenseNote.textContent = 'Releasing this device seat…';
+    try {
+      const result = await PBPayment.deactivate();
+      licenseBtn.disabled = false;
+      if (result.ok) {
+        render();
+      } else {
+        licenseBtn.textContent = 'Deactivate this device';
+        licenseNote.className = 'license-note err';
+        licenseNote.textContent = result.error;
+      }
+    } catch {
+      licenseBtn.disabled = false;
+      licenseBtn.textContent = 'Deactivate this device';
+      licenseNote.className = 'license-note err';
+      licenseNote.textContent = 'Could not save the deactivation. Your local Pro status is unchanged; try again.';
+    }
     return;
   }
   licenseBtn.disabled = true;
@@ -447,7 +468,6 @@ licenseBtn.onclick = async () => {
 };
 
 exportBtn.onclick = () => {
-  if (!pro) return needPro('Export/Import JSON backup is a Pro feature');
   const blob = new Blob([JSON.stringify({ app: 'promptbox', version: 2, prompts, folders }, null, 2)], {
     type: 'application/json'
   });
@@ -460,7 +480,6 @@ exportBtn.onclick = () => {
 };
 
 importBtn.onclick = () => {
-  if (!pro) return needPro('Export/Import JSON backup is a Pro feature');
   importFile.click();
 };
 
@@ -518,9 +537,24 @@ chrome.storage.onChanged.addListener((changes) => {
     prompts = changes.prompts.newValue || [];
     render();
   }
+  if (changes.pb_pro) {
+    pro = changes.pb_pro.newValue === true;
+    render();
+  }
 });
 
-PBPayment.init().then(() => {
-  load();
-  PBPayment.validateStored().then(() => render());
+PBPayment.init().then(async () => {
+  await load();
+  const result = await PBPayment.validateStored();
+  pro = PBPayment.isPro();
+  render();
+  if (!result.ok) {
+    licenseNote.className = 'license-note err';
+    licenseNote.textContent = pro
+      ? 'Could not verify your license right now. Pro remains enabled; reopen the popup to retry.'
+      : 'Could not verify your license right now. Check your connection and reopen the popup to retry.';
+  } else if (result.invalidated) {
+    licenseNote.className = 'license-note err';
+    licenseNote.textContent = 'This saved license is no longer active. Enter a valid license key to activate Pro again.';
+  }
 });
