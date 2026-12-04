@@ -174,6 +174,10 @@
   footer a:hover { text-decoration: underline; }
   footer .legal { margin-top: 14px; line-height: 2; }
   footer .legal .sep { margin: 0 10px; color: #3a3a41; }
+  footer .badges { margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap; }
+  footer .badges a { display: inline-flex; transition: opacity 0.2s ease, transform 0.2s ease; }
+  footer .badges a:hover { opacity: 0.92; transform: translateY(-1px); text-decoration: none; }
+  footer .badges img { height: 48px; width: auto; max-width: 100%; display: block; }
 
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr 1fr; }
@@ -317,6 +321,11 @@
           <b>7-day refund policy</b>: email us within 7 days of purchase for a full refund — no questions asked.
         </p>
         <p class="legal" style="color:#5a5a63">© 2026 PromptBox. Independent Chrome extension; not affiliated with OpenAI, Anthropic or Google.</p>
+        <div class="badges">
+          <a href="https://launchbuff.com/products/promptbox-neakm8" target="_blank" rel="noopener noreferrer" title="Featured on LaunchBuff">
+            <img src="https://launchbuff.com/badge-featured-dark.svg" alt="Featured on LaunchBuff" width="256" height="80" />
+          </a>
+        </div>
       </div>
     </footer>
   </div>
